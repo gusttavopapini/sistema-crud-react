@@ -106,6 +106,4 @@ O sistema já vem com usuários pré-configurados para facilitar o teste imediat
 > [!NOTE]
 > Novos usuários criados através do botão "Cadastre-se" na tela de login são definidos automaticamente com o papel de **Usuário Comum (`user`)**.
 
----
-
-Desenvolvido com ❤️ por Antigravity.
+Desenvolvido por Gustavo Papini
