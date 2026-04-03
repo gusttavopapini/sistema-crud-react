@@ -18,7 +18,11 @@ export default function Login() {
     const user = userService.validateLogin(email, senha);
     if (user) {
       sessionStorage.setItem('auth_id', user.id);
-      navigate('/admin');
+      if (user.role === 'admin') {
+        navigate('/admin');
+      } else {
+        navigate('/usuario/curriculos');
+      }
     } else {
       setError('Credenciais inválidas. Tente novamente.');
     }
