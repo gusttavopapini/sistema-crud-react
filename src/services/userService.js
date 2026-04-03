@@ -1,13 +1,14 @@
 import { Endereco } from '../models/Endereco';
 
 const USERS_KEY = 'crud_users';
+const ACTIVITY_KEY = 'crud_activity_heatmap'; // Chave para o Mapa de Calor
 
 export const userService = {
   getUsers: () => {
     let users = [];
     const data = localStorage.getItem(USERS_KEY);
     if (!data) {
-      // Create default admin user
+      // Criação de usuário Admin padrão
       const adminUser = {
         id: crypto.randomUUID(),
         cpf: '000.000.000-00',
@@ -17,14 +18,15 @@ export const userService = {
         telefone: '(00) 00000-0000',
         email: 'admin@admin.com',
         senha: 'admin',
-        role: 'admin'
+        role: 'admin',
+        tempoDeUso: 0 // Novo campo
       };
       users = [adminUser];
     } else {
       users = JSON.parse(data);
     }
 
-    // Garante que o usuário Gustavo sempre exista no banco de dados local
+    // Garante que o usuário Gustavo sempre exista
     if (!users.find(u => u.email === 'gusttavopapini@gmail.com')) {
       users.push({
         id: crypto.randomUUID(),
@@ -35,25 +37,25 @@ export const userService = {
         telefone: '(11) 90000-0000',
         email: 'gusttavopapini@gmail.com',
         senha: '123',
-        role: 'admin' // Definimos admin para você testar tudo!
+        role: 'admin',
+        tempoDeUso: 0
       });
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
     } else if (!data) {
        localStorage.setItem(USERS_KEY, JSON.stringify(users));
     }
 
-    // Garante que o banco atualizado sempre contenha role em quem já estava no banco
     const patchedUsers = users.map(u => {
-      if (!u.role) {
-        return {
-          ...u,
-          role: (u.email === 'admin@admin.com' || u.email === 'gusttavopapini@gmail.com') ? 'admin' : 'user'
-        };
+      let updatedUser = { ...u };
+      if (!updatedUser.role) {
+        updatedUser.role = (u.email === 'admin@admin.com' || u.email === 'gusttavopapini@gmail.com') ? 'admin' : 'user';
       }
-      return u;
+      if (updatedUser.tempoDeUso === undefined) {
+        updatedUser.tempoDeUso = 0; // Inicia tempo de uso para usuários antigos
+      }
+      return updatedUser;
     });
     
-    // Salvar somente se houve alteração nos mapeamentos seria o ideal, mas vamos retornar renderizado:
     return patchedUsers;
   },
 
@@ -67,8 +69,8 @@ export const userService = {
     const newUser = {
       ...userData,
       id: crypto.randomUUID(),
-      role: 'user', // Novos usuários sempre são criados como 'user'
-      // Ensure we conform to Endereco class shape if object is passed.
+      role: 'user',
+      tempoDeUso: 0, // Inicia contador
       endereco: new Endereco(
         userData.endereco.rua,
         userData.endereco.numero,
@@ -113,6 +115,42 @@ export const userService = {
   validateLogin: (email, senha) => {
     const users = userService.getUsers();
     const user = users.find(u => u.email === email && u.senha === senha);
+    if (user) {
+        // Registra atividade assim que o usuário loga
+        userService.logActivity(user.id);
+    }
     return user || null;
+  },
+
+  /**
+   * Métodos novos de Análise (Heatmap)
+   */
+  logActivity: (userId) => {
+    try {
+        const today = new Date().toISOString().split('T')[0]; // "YYYY-MM-DD"
+        let heatmap = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '[]');
+        const dayIndex = heatmap.findIndex(h => h.date === today);
+        
+        if (dayIndex !== -1) {
+            heatmap[dayIndex].count += 1;
+        } else {
+            heatmap.push({ date: today, count: 1 });
+        }
+        localStorage.setItem(ACTIVITY_KEY, JSON.stringify(heatmap));
+        
+        // Simula acréscimo de tempo de uso a cada login
+        const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+        const userIndex = users.findIndex(u => u.id === userId);
+        if (userIndex !== -1) {
+            users[userIndex].tempoDeUso = (users[userIndex].tempoDeUso || 0) + 10; // += 10 minutos simulados
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+    } catch(e) {
+        console.error("Erro ao registrar atividade: ", e);
+    }
+  },
+
+  getHeatmapData: () => {
+    return JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '[]');
   }
 };
