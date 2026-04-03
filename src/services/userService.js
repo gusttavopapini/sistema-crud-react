@@ -88,19 +88,32 @@ export const userService = {
     const users = userService.getUsers();
     const index = users.findIndex(u => u.id === id);
     if (index === -1) return false;
-    
+
+    const existing = users[index];
+    const mergedEndereco = {
+      rua: userData.endereco?.rua ?? existing.endereco?.rua ?? '',
+      numero: userData.endereco?.numero ?? existing.endereco?.numero ?? '',
+      cidade: userData.endereco?.cidade ?? existing.endereco?.cidade ?? '',
+      estado: userData.endereco?.estado ?? existing.endereco?.estado ?? '',
+      cep: userData.endereco?.cep ?? existing.endereco?.cep ?? '',
+    };
+
     users[index] = {
-      ...users[index],
+      ...existing,
       ...userData,
       endereco: new Endereco(
-        userData.endereco.rua,
-        userData.endereco.numero,
-        userData.endereco.cidade,
-        userData.endereco.estado,
-        userData.endereco.cep
-      )
+        mergedEndereco.rua,
+        mergedEndereco.numero,
+        mergedEndereco.cidade,
+        mergedEndereco.estado,
+        mergedEndereco.cep
+      ),
+      // Campos protegidos — nunca sobrescreve via updateUser
+      senha: existing.senha,
+      cpf: existing.cpf,
+      role: existing.role,
     };
-    
+
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
     return true;
   },
