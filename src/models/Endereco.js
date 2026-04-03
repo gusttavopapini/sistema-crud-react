@@ -7,3 +7,5 @@ export class Endereco {
     this.cep = cep;
   }
 }
+
+// Classe endereço
