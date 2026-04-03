@@ -1,35 +1,29 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Plus, Edit2, Trash2, User } from 'lucide-react';
+import { LogOut, User } from 'lucide-react';
 import { userService } from '../services/userService';
-import UserForm from './UserForm';
+import CalendarHeatmap from 'react-calendar-heatmap';
+import 'react-calendar-heatmap/dist/styles.css';
 
 export default function Admin() {
   const [users, setUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState(null);
+  const [heatmapData, setHeatmapData] = useState([]);
   const navigate = useNavigate();
 
   const loadData = () => {
     const authId = sessionStorage.getItem('auth_id');
     const authUser = userService.getUserById(authId);
     
-    if (!authUser) {
-      handleLogout();
+    if (!authUser || authUser.role !== 'admin') {
+      // Somente admin entra aqui
+      navigate('/login');
       return;
     }
     
-    // We patch roles here just in case they aren't fully localized in memory
-    const role = (authUser.email === 'admin@admin.com' || authUser.email === 'gusttavopapini@gmail.com') ? 'admin' : (authUser.role || 'user');
-    const mappedAuthUser = { ...authUser, role };
-    setCurrentUser(mappedAuthUser);
-
-    if (mappedAuthUser.role === 'admin') {
-      setUsers(userService.getUsers());
-    } else {
-      setUsers([mappedAuthUser]);
-    }
+    setCurrentUser(authUser);
+    setUsers(userService.getUsers());
+    setHeatmapData(userService.getHeatmapData());
   };
 
   useEffect(() => {
@@ -41,121 +35,86 @@ export default function Admin() {
     navigate('/login');
   };
 
-  const handleCreate = () => {
-    setEditingUser(null);
-    setIsModalOpen(true);
-  };
-
-  const handleEdit = (user) => {
-    setEditingUser(user);
-    setIsModalOpen(true);
-  };
-
-  const handleDelete = (id) => {
-    if (window.confirm('Tem certeza que deseja excluir este usuário?')) {
-      userService.deleteUser(id);
-      loadData();
-    }
-  };
-
-  const handleModalClose = () => {
-    setIsModalOpen(false);
-    loadData(); // refresh data
-  };
-
   if (!currentUser) return null; // loading state
 
-  const isAdmin = currentUser.role === 'admin';
-
   return (
-    <div className="admin-layout">
-      <header className="admin-header">
-        <h2 className="text-gradient">Painel de Usuários</h2>
+    <div className="admin-layout" style={{ backgroundColor: '#f0f2f5', minHeight: '100vh', paddingBottom: '40px' }}>
+      <header className="admin-header" style={{ padding: '20px', backgroundColor: '#fff', borderBottom: '1px solid #ccc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h2 className="text-gradient" style={{ margin: 0 }}>Painel de Controle Admin</h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)' }}>
+          <button className="btn" onClick={() => navigate('/admin/suporte')} style={{ padding: '0.5rem 1rem', background: '#28a745', color: 'white', borderRadius: '4px', border: 'none', cursor: 'pointer' }}>
+            Ir para Chat Suporte
+          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#555' }}>
             <User size={16} />
-            <span style={{ fontSize: '0.875rem' }}>{currentUser.nome} ({isAdmin ? 'Admin' : 'Usuário'})</span>
+            <span style={{ fontSize: '0.875rem' }}>{currentUser.nome} (Admin)</span>
           </div>
-          <button className="btn btn-danger" onClick={handleLogout} style={{ padding: '0.5rem 1rem' }}>
+          <button className="btn btn-danger" onClick={handleLogout} style={{ padding: '0.5rem 1rem', background: '#dc3545', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
             <LogOut size={16} /> Sair
           </button>
         </div>
       </header>
 
-      <main className="admin-content">
-        <div className="header-actions">
-          <h3>{isAdmin ? 'Gestão de Usuários' : 'Meus Dados'}</h3>
-          {isAdmin && (
-            <button className="btn btn-primary" style={{ width: 'auto' }} onClick={handleCreate}>
-              <Plus size={20} /> Novo Usuário
-            </button>
-          )}
-        </div>
+      <main className="admin-content" style={{ maxWidth: '1200px', margin: '40px auto', display: 'flex', flexDirection: 'column', gap: '30px' }}>
+        
+        {/* Painel do Mapa de Calor */}
+        <section style={{ backgroundColor: 'white', padding: '30px', borderRadius: '10px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          <h3 style={{ marginTop: 0, marginBottom: '20px', color: '#333' }}>Mapa de Calor (Atividades dos Usuários)</h3>
+          <div style={{ width: '100%', maxWidth: '800px', margin: '0 auto' }}>
+            <CalendarHeatmap
+              startDate={new Date(new Date().setFullYear(new Date().getFullYear() - 1))}
+              endDate={new Date()}
+              values={heatmapData}
+              classForValue={(value) => {
+                if (!value || value.count === 0) {
+                  return 'color-empty';
+                }
+                return `color-scale-${Math.min(value.count, 4)}`; // Simples scala
+              }}
+              titleForValue={(value) => value ? `${value.count} interações em ${value.date}` : 'Sem atividades'}
+            />
+          </div>
+          <style>{`
+            .react-calendar-heatmap .color-empty { fill: #ebedf0; }
+            .react-calendar-heatmap .color-scale-1 { fill: #c6e48b; }
+            .react-calendar-heatmap .color-scale-2 { fill: #7bc96f; }
+            .react-calendar-heatmap .color-scale-3 { fill: #239a3b; }
+            .react-calendar-heatmap .color-scale-4 { fill: #196127; }
+          `}</style>
+        </section>
 
-        <div className="data-table-container glass-panel">
-          <table className="data-table">
+        {/* Lista de Usuários - Restrita */}
+        <section style={{ backgroundColor: 'white', padding: '30px', borderRadius: '10px', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          <h3 style={{ marginTop: 0, marginBottom: '20px', color: '#333' }}>Relatório de Usuários (Dados Simplificados)</h3>
+          <p style={{ color: '#666', fontSize: '13px', marginBottom: '20px' }}>Por segurança, as permissões de administrador permitem visualizar somente NOME e TEMPO DE USO. Senhas e dados pessoais não são exibidos.</p>
+          
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr>
-                <th>Nome</th>
-                <th>CPF</th>
-                <th>Idade</th>
-                <th>Email</th>
-                <th>Telefone</th>
-                <th>Cidade/UF</th>
-                {isAdmin && <th style={{ width: '100px' }}>Ações</th>}
+              <tr style={{ backgroundColor: '#f8f9fa', textAlign: 'left', borderBottom: '2px solid #ddd' }}>
+                <th style={{ padding: '12px' }}>Nome do Usuário</th>
+                <th style={{ padding: '12px' }}>Tempo de Uso (Interações)</th>
               </tr>
             </thead>
             <tbody>
               {users.map((user) => (
-                <tr key={user.id}>
-                  <td>{user.nome}</td>
-                  <td>{user.cpf}</td>
-                  <td>{user.idade}</td>
-                  <td>{user.email}</td>
-                  <td>{user.telefone}</td>
-                  <td>{user.endereco.cidade} / {user.endereco.estado}</td>
-                  {isAdmin && (
-                    <td>
-                      <div className="actions-cell">
-                        <button 
-                          className="btn btn-icon-only" 
-                          style={{ color: 'var(--primary)', background: 'rgba(79,70,229,0.1)' }}
-                          onClick={() => handleEdit(user)}
-                          title="Editar"
-                        >
-                          <Edit2 size={16} />
-                        </button>
-                        <button 
-                          className="btn btn-icon-only btn-danger" 
-                          onClick={() => handleDelete(user.id)}
-                          disabled={user.email === 'admin@admin.com' || user.id === currentUser.id}
-                          title={user.email === 'admin@admin.com' || user.id === currentUser.id ? 'Ação Bloqueada' : 'Excluir'}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  )}
+                <tr key={user.id} style={{ borderBottom: '1px solid #eee' }}>
+                  <td style={{ padding: '12px', color: '#111' }}>{user.nome}</td>
+                  <td style={{ padding: '12px', color: '#555' }}>
+                    {user.tempoDeUso > 0 ? `${user.tempoDeUso} min` : 'Pouca Atividade'}
+                  </td>
                 </tr>
               ))}
               {users.length === 0 && (
                 <tr>
-                  <td colSpan={isAdmin ? "7" : "6"} style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
-                    Nenhum usuário encontrado.
+                  <td colSpan="2" style={{ textAlign: 'center', padding: '20px', color: '#777' }}>
+                    Nenhum usuário cadastrado.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
-        </div>
+        </section>
       </main>
-
-      {isModalOpen && (
-        <UserForm 
-          user={editingUser} 
-          onClose={handleModalClose} 
-        />
-      )}
     </div>
   );
 }
