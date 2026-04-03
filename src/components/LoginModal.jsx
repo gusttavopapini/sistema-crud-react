@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { LogIn, UserPlus, X } from 'lucide-react';
 import { userService } from '../services/userService';
-import UserForm from './UserForm';
+import UserForm from '../pages/UserForm';
 
 export default function LoginModal({ onClose, onSuccess }) {
   const [email, setEmail] = useState('');
@@ -23,54 +23,55 @@ export default function LoginModal({ onClose, onSuccess }) {
   };
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 10000 }}>
+    <div className="modal-overlay">
       {isRegisterOpen ? (
         <UserForm 
           user={null}
           onClose={() => setIsRegisterOpen(false)} 
         />
       ) : (
-        <div style={{ backgroundColor: 'white', padding: '30px', borderRadius: '8px', width: '90%', maxWidth: '400px', position: 'relative' }}>
-          <button onClick={onClose} style={{ position: 'absolute', top: '10px', right: '10px', background: 'none', border: 'none', cursor: 'pointer' }}>
-            <X size={24} color="#666" />
+        <div className="glass-panel login-card" style={{ position: 'relative' }}>
+          <button onClick={onClose} className="modal-close">
+            <X size={24} />
           </button>
           
-          <h2 style={{ textAlign: 'center', marginBottom: '20px', color: '#333' }}>Acesse sua Conta</h2>
-          <p style={{ textAlign: 'center', color: '#666', fontSize: '14px', marginBottom: '20px' }}>Você precisa estar logado para baixar o PDF do seu currículo e salvá-lo em nossa base.</p>
+          <h2 className="text-gradient" style={{ textAlign: 'center', marginBottom: '10px' }}>Acesse sua Conta</h2>
+          <p style={{ textAlign: 'center', color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '20px' }}>Você precisa estar logado para baixar o PDF do seu currículo e salvá-lo em nossa base.</p>
           
           <form onSubmit={handleLogin}>
-            <div style={{ marginBottom: '15px' }}>
-              <label style={{ display: 'block', marginBottom: '5px' }}>E-mail</label>
+            <div className="form-group">
+              <label className="form-label">E-mail</label>
               <input 
                 type="email" 
-                style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
+                className="form-input"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required 
               />
             </div>
-            <div style={{ marginBottom: '15px' }}>
-              <label style={{ display: 'block', marginBottom: '5px' }}>Senha</label>
+            <div className="form-group">
+              <label className="form-label">Senha</label>
               <input 
                 type="password" 
-                style={{ width: '100%', padding: '10px', borderRadius: '4px', border: '1px solid #ccc', boxSizing: 'border-box' }}
+                className="form-input"
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
                 required 
               />
             </div>
             
-            {error && <span style={{ color: 'red', display: 'block', marginBottom: '15px', fontSize: '13px' }}>{error}</span>}
+            {error && <span className="error-message">{error}</span>}
 
-            <button type="submit" style={{ width: '100%', padding: '10px', backgroundColor: '#007BFF', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '16px' }}>
+            <button type="submit" className="btn btn-primary">
               <LogIn size={20} /> Entrar
             </button>
             
-            <div style={{ textAlign: 'center', margin: '15px 0', color: '#666' }}>ou</div>
+            <div style={{ textAlign: 'center', margin: '20px 0', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>ou</div>
             
             <button 
               type="button" 
-              style={{ width: '100%', padding: '10px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: '16px' }}
+              className="btn"
+              style={{ width: '100%', background: 'rgba(255,255,255,0.05)', color: 'white', border: '1px solid var(--border)' }}
               onClick={() => setIsRegisterOpen(true)}
             >
               <UserPlus size={20} /> Cadastre-se Gratuitamente

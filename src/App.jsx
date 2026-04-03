@@ -6,40 +6,54 @@ import GerenciadorCurriculos from './pages/GerenciadorCurriculos';
 import ConstrutorCurriculo from './pages/ConstrutorCurriculo';
 import SuporteAdmin from './pages/SuporteAdmin';
 import { ChatSuporteFlutuante } from './components/ChatSuporteFlutuante';
+import NavBar from './components/NavBar';
 
-// Mock simple authentication state
-const ProtectedRoute = ({ children, requireRole }) => {
+// Protege rotas que exigem login
+const ProtectedRoute = ({ children }) => {
   const isAuth = sessionStorage.getItem('auth_id');
   if (!isAuth) return <Navigate to="/login" replace />;
-  // Para regras de role mais estritas, teríamos que checar o role no localStorage
   return children;
 };
 
-// Layout padrão do usuário que inclui o Chat Flutuante
-const UserLayout = () => {
-  return (
-    <div>
-      <div style={{ backgroundColor: '#fff', borderBottom: '1px solid #ddd', padding: '15px 20px', display: 'flex', justifyContent: 'space-between' }}>
-        <h3 style={{ margin: 0, color: '#007BFF' }}>Minha Área</h3>
-        <nav style={{ display: 'flex', gap: '15px' }}>
-          <a href="/usuario/perfil" style={{ textDecoration: 'none', color: '#555' }}>Perfil</a>
-          <a href="/usuario/curriculos" style={{ textDecoration: 'none', color: '#555' }}>Currículos</a>
-          <a href="/login" onClick={() => sessionStorage.removeItem('auth_id')} style={{ textDecoration: 'none', color: '#dc3545' }}>Sair</a>
-        </nav>
-      </div>
-      <Outlet />
-      <ChatSuporteFlutuante />
+// Layout com NavBar fixa + espaçamento de 60px (altura do header) antes do conteúdo
+const AppLayout = ({ children }) => (
+  <div>
+    <NavBar />
+    <div style={{ paddingTop: '60px', minHeight: '100vh' }}>
+      {children}
     </div>
-  );
-};
+  </div>
+);
+
+// Layout do usuário comum com chat flutuante
+const UserLayout = () => (
+  <AppLayout>
+    <Outlet />
+    <ChatSuporteFlutuante />
+  </AppLayout>
+);
+
+// Layout do admin (sem chat flutuante)
+const AdminLayout = ({ children }) => (
+  <AppLayout>
+    {children}
+  </AppLayout>
+);
 
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<ConstrutorCurriculo />} />
+        {/* Tela pública do Gerador (com NavBar, sem proteção) */}
+        <Route path="/" element={
+          <AppLayout>
+            <ConstrutorCurriculo />
+          </AppLayout>
+        } />
+
+        {/* Tela de Login - sem NavBar */}
         <Route path="/login" element={<Login />} />
-        
+
         {/* Rotas de Usuário Normal */}
         <Route path="/usuario/*" element={<ProtectedRoute><UserLayout /></ProtectedRoute>}>
           <Route path="perfil" element={<PerfilUsuario />} />
@@ -47,10 +61,18 @@ function App() {
           <Route path="curriculo/:id" element={<ConstrutorCurriculo />} />
           <Route path="" element={<Navigate to="/usuario/curriculos" replace />} />
         </Route>
-        
-        {/* Rotas Administrativas */}
-        <Route path="/admin/*" element={<ProtectedRoute requireRole="admin"><Admin /></ProtectedRoute>} />
-        <Route path="/admin/suporte" element={<ProtectedRoute requireRole="admin"><SuporteAdmin /></ProtectedRoute>} />
+
+        {/* Rotas do Admin */}
+        <Route path="/admin" element={
+          <ProtectedRoute>
+            <AdminLayout><Admin /></AdminLayout>
+          </ProtectedRoute>
+        } />
+        <Route path="/admin/suporte" element={
+          <ProtectedRoute>
+            <AdminLayout><SuporteAdmin /></AdminLayout>
+          </ProtectedRoute>
+        } />
       </Routes>
     </Router>
   );

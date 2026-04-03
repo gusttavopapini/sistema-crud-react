@@ -26,37 +26,39 @@ export default function GerenciadorCurriculos() {
   };
 
   return (
-    <div style={{ maxWidth: '800px', margin: '40px auto', padding: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2>Meus Currículos</h2>
+    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '2rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+        <h2 style={{ color: 'var(--text-primary)', margin: 0 }}>Meus Currículos</h2>
         <button 
           onClick={() => nav('/usuario/curriculo/novo')}
-          style={{ padding: '10px 15px', backgroundColor: '#28a745', color: 'white', border: 'none', borderRadius: '5px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}>
+          className="btn btn-primary"
+          style={{ padding: '10px 20px' }}
+        >
           <FaPlus /> Novo Currículo
         </button>
       </div>
 
       {curriculos.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
-          <p style={{ color: '#6c757d', fontSize: '18px' }}>Você ainda não tem nenhum currículo cadastrado.</p>
-          <p style={{ color: '#6c757d' }}>Clique no botão acima para criar criar um novíssimo currículo atrativo.</p>
+        <div className="glass-panel" style={{ textAlign: 'center', padding: '50px 40px' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '18px' }}>Você ainda não tem nenhum currículo cadastrado.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Clique no botão acima para criar um novíssimo currículo atrativo.</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
           {curriculos.map(c => (
-            <div key={c.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px 20px', backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 2px 5px rgba(0,0,0,0.1)' }}>
+            <div key={c.id} className="glass-panel" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 25px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <FaFilePdf size={30} color="#dc3545" />
+                <FaFilePdf size={30} color="#818CF8" />
                 <div>
-                  <h4 style={{ margin: 0 }}>Currículo: {c.profile.nome || 'Sem Nome'}</h4>
-                  <span style={{ fontSize: '13px', color: '#666' }}>Atualizado recentemente</span>
+                  <h4 style={{ margin: 0, color: 'var(--text-primary)' }}>Currículo: {c.profile.nome || 'Sem Nome'}</h4>
+                  <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Atualizado recentemente</span>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
-                <button onClick={() => nav(`/usuario/curriculo/${c.id}`)} style={{ padding: '8px', backgroundColor: '#007BFF', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }} title="Editar">
+                <button onClick={() => nav(`/usuario/curriculo/${c.id}`)} className="btn btn-primary" style={{ padding: '8px 14px' }} title="Editar">
                   <FaEdit />
                 </button>
-                <button onClick={() => handleExcluir(c.id)} style={{ padding: '8px', backgroundColor: '#dc3545', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }} title="Excluir">
+                <button onClick={() => handleExcluir(c.id)} className="btn btn-danger" style={{ padding: '8px 14px' }} title="Excluir">
                   <FaTrash />
                 </button>
               </div>

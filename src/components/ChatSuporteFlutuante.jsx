@@ -48,37 +48,48 @@ export const ChatSuporteFlutuante = () => {
       {!aberto ? (
         <button 
           onClick={() => setAberto(true)}
-          style={{ width: '60px', height: '60px', borderRadius: '50%', backgroundColor: '#007BFF', color: 'white', border: 'none', cursor: 'pointer', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
+          className="btn btn-primary"
+          style={{ width: '60px', height: '60px', borderRadius: '50%', padding: 0, boxShadow: '0 4px 10px rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <FaHeadset size={28} />
         </button>
       ) : (
-        <div style={{ width: '300px', height: '400px', backgroundColor: 'white', borderRadius: '10px', boxShadow: '0 5px 15px rgba(0,0,0,0.2)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ backgroundColor: '#007BFF', color: 'white', padding: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div className="glass-panel" style={{ width: '300px', height: '400px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ backgroundColor: 'rgba(0,0,0,0.3)', padding: '15px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border)' }}>
+            <h4 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-primary)' }}>
               <FaHeadset /> Suporte
             </h4>
-            <FaTimes style={{ cursor: 'pointer' }} onClick={() => setAberto(false)} />
+            <FaTimes style={{ cursor: 'pointer', color: 'var(--text-secondary)' }} onClick={() => setAberto(false)} />
           </div>
           
-          <div style={{ flex: 1, padding: '10px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', backgroundColor: '#f9f9f9' }}>
+          <div style={{ flex: 1, padding: '15px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', backgroundColor: 'transparent' }}>
             {meuChamado?.messages.map((m, i) => (
-              <div key={i} style={{ alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start', backgroundColor: m.sender === 'user' ? '#007BFF' : '#E0E0E0', color: m.sender === 'user' ? 'white' : 'black', padding: '8px 12px', borderRadius: '8px', maxWidth: '80%', fontSize: '14px' }}>
+              <div key={i} style={{ 
+                alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start', 
+                backgroundColor: m.sender === 'user' ? 'var(--primary)' : 'rgba(255,255,255,0.1)', 
+                color: 'var(--text-primary)', 
+                padding: '10px 15px', 
+                borderRadius: '8px', 
+                maxWidth: '85%', 
+                fontSize: '14px',
+                border: m.sender !== 'user' ? '1px solid var(--border)' : 'none'
+              }}>
                 {m.text}
               </div>
             ))}
             <div ref={messagesEndRef} />
           </div>
           
-          <div style={{ padding: '10px', borderTop: '1px solid #ddd', display: 'flex', gap: '5px' }}>
+          <div style={{ padding: '15px', borderTop: '1px solid var(--border)', display: 'flex', gap: '10px', backgroundColor: 'rgba(0,0,0,0.3)' }}>
             <input 
               type="text" 
+              className="form-input"
               value={mensagem}
               onChange={(e) => setMensagem(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') handleSend(); }}
               placeholder="Sua mensagem..."
-              style={{ flex: 1, padding: '8px', border: '1px solid #ccc', borderRadius: '4px' }}
+              style={{ flex: 1 }}
             />
-            <button onClick={handleSend} style={{ padding: '8px 15px', backgroundColor: '#007BFF', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+            <button className="btn btn-primary" onClick={handleSend} style={{ width: 'auto', padding: '10px' }}>
               <FaPaperPlane />
             </button>
           </div>

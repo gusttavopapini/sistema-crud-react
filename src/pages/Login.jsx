@@ -32,8 +32,8 @@ export default function Login() {
     <div className="auth-container">
       <div className="glass-panel login-card">
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <h1 className="text-gradient" style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Sistema CRUD</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Faça login para gerenciar usuários</p>
+          <h1 className="text-gradient" style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Gerador de Currículos</h1>
+          <p style={{ color: 'var(--text-secondary)' }}>Acesse sua conta para criar e exportar seu CV</p>
         </div>
 
         <form onSubmit={handleLogin}>
